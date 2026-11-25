@@ -101,6 +101,16 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   background: var(--raised); border: 0; color: var(--ink); flex: none;
 }
 .round.hot { background: var(--hot); color: #14100E; }
+.round { position: relative; }
+.round .dot { position: absolute; top: 5px; right: 5px; width: 11px; height: 11px; border-radius: 50%; background: var(--hot); border: 2px solid var(--bg); }
+.round .dot[hidden] { display: none; }
+@media (max-width: 390px) {
+  .top .mark { width: 34px; height: 34px; font-size: 20px; }
+  .top .word { font-size: 24px; }
+  .round { width: 36px; height: 36px; }
+  .round svg { width: 18px; height: 18px; }
+  .tools { gap: 6px; }
+}
 .fab {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 8;
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
@@ -135,7 +145,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   background: var(--raised); border: 0; flex: none;
 }
 
-main { padding-block: 18px 8px; display: grid; gap: 18px; }
+main { padding-block: 18px 100px; display: grid; gap: 18px; }
 .loading { color: var(--muted); margin: 0; }
 .back { align-self: start; background: none; border: 0; padding: 4px 0; color: var(--muted); font-weight: 500; font-size: 15px; }
 
@@ -270,6 +280,28 @@ label.f { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-we
 .plot .clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .linkbtn { justify-self: start; background: none; border: 0; padding: 4px 0; color: var(--accent-text); font-weight: 600; font-size: 15px; }
 .f textarea { width: 100%; min-height: 110px; padding: 10px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font: inherit; font-size: 16px; line-height: 1.5; color: var(--ink); resize: vertical; }
+.ep .row { cursor: default; }
+.cbw { display: flex; padding: 8px 2px 8px 0; margin: -8px 0; flex: none; }
+.epbtn { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; min-height: 34px; background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.epbtn::after { content: "▾"; color: var(--muted); font-size: 14px; flex: none; }
+.epbtn[aria-expanded="true"]::after { content: "▴"; }
+.row.soon .t { color: var(--muted); }
+.row.soon input { opacity: .4; }
+.eptxt { display: grid; gap: 6px; padding: 0 14px 14px 48px; }
+.eptxt p { margin: 0; line-height: 1.55; font-size: 15px; overflow-wrap: anywhere; white-space: pre-line; }
+.sech { font: 400 clamp(26px, 7vw, 32px)/1 var(--font-display); margin: 8px 0 2px; }
+.uplist { display: grid; gap: 8px; }
+.uprow, .newsrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: left; color: inherit; font: inherit; }
+.uprow .th { width: 40px; aspect-ratio: 3 / 4; border-radius: 8px; background-size: cover; background-position: center; flex: none; }
+.uprow .tx, .newsrow .tx { display: grid; gap: 2px; min-width: 0; }
+.uprow .tx b, .newsrow .tx b { font-weight: 600; overflow-wrap: anywhere; }
+.uprow .tx span, .newsrow .tx span { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.newsrow.new { border-color: var(--accent); }
+.upd { position: fixed; z-index: 30; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 18px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 30px rgba(0,0,0,.5); font-weight: 600; font-size: 15px; }
+.upd[hidden] { display: none; }
+.upd span { flex: 1 1 auto; }
+.upd button { border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 700; background: var(--accent-ink); color: var(--accent); flex: none; }
+.upd button.x2 { background: none; color: inherit; padding: 8px; }
 details.tendina { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; }
 details.tendina > summary, .tl details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 details.tendina > summary::-webkit-details-marker, .tl details > summary::-webkit-details-marker { display: none; }
@@ -326,6 +358,7 @@ datalist { display: none; }
 <button id="fab" class="fab" data-act="add" aria-label="Aggiungi un contenuto" hidden>
   <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
 </button>
+<div id="upd" class="upd" role="status" hidden><span>È disponibile una nuova versione di StreamLog.</span><button type="button" data-act="applyupdate">Aggiorna</button><button type="button" class="x2" data-act="hideupdate" aria-label="Chiudi">✕</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="sheetbg" class="sheet-bg" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
 
@@ -351,7 +384,7 @@ datalist { display: none; }
   };
   var FMT = { TV: "Serie", TV_SHORT: "Corto", MOVIE: "Film", SPECIAL: "Speciale", OVA: "OVA", ONA: "ONA", MUSIC: "Musica", MANGA: "Manga", NOVEL: "Romanzo", ONE_SHOT: "One shot" };
 
-  var state = { items: new Map(), view: "landing", screen: "home", genre: null, id: null, type: "all", status: "all", q: "", edit: false, confirmDel: false, opened: new Set(), chOpen: false, plotOpen: false, sheet: null };
+  var state = { items: new Map(), view: "landing", screen: "home", genre: null, id: null, type: "all", status: "all", q: "", edit: false, confirmDel: false, opened: new Set(), epOpen: new Set(), chOpen: false, plotOpen: false, sheet: null };
 
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -372,12 +405,61 @@ datalist { display: none; }
   }
   function normGenre(g) { g = (g || "").trim(); return GENRE_MAP[g] || g; }
 
+  var APP_VERSION = "2026.11.25.1";
+  var KEY_NEWS = "mediateca.news", KEY_CHECK = "mediateca.lastcheck";
+  var MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  function todayStr() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function isFuture(e) { return !!(e && e.a && e.a > todayStr()); }
+  function dateIT(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return s || "";
+    return (+m[3]) + " " + MESI[+m[2] - 1] + (+m[1] !== new Date().getFullYear() ? " " + m[1] : "");
+  }
+  function dayLabel(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return s || "";
+    var d = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((d - t0) / 86400000);
+    if (diff === 0) return "Oggi";
+    if (diff === 1) return "Domani";
+    var x = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined });
+    return x.charAt(0).toUpperCase() + x.slice(1);
+  }
+  function tsDate(ts) { var d = new Date(ts * 1000); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+  /* ricerca tollerante agli errori di battitura */
+  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function lev(a, b) {
+    var m = a.length, n = b.length, p = [], c, i, j;
+    if (!m) return n; if (!n) return m;
+    for (j = 0; j <= n; j++) p[j] = j;
+    for (i = 1; i <= m; i++) { c = [i]; for (j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); p = c; }
+    return p[n];
+  }
+  function ratio(a, b) { var L = Math.max(a.length, b.length); return L ? 1 - lev(a, b) / L : 1; }
+  function sim(q, tt) {
+    q = norm(q); tt = norm(tt);
+    if (!q || !tt) return 0;
+    if (tt.indexOf(q) >= 0) return 1;
+    var best = Math.max(ratio(q, tt), ratio(q, tt.slice(0, q.length + 1)) * 0.98), qw = q.split(" "), tw = tt.split(" "), tot = 0;
+    qw.forEach(function (w) {
+      var b = 0;
+      tw.forEach(function (x) { var r = ratio(w, x); if (w.length >= 2 && x.indexOf(w) === 0) r = Math.max(r, 0.95); if (r > b) b = r; });
+      tot += b;
+    });
+    return Math.max(best, tot / qw.length * 0.97);
+  }
+  function matchQ(it, q) {
+    if (it.title.toLowerCase().indexOf(q) >= 0 || (it.genre || "").toLowerCase().indexOf(q) >= 0) return true;
+    return norm(q).length >= 3 && sim(q, it.title) >= 0.72;
+  }
+
   /* ---------- calcoli ---------- */
   function stats(it) {
     if (it.type === "film") return { total: 1, done: it.done ? 1 : 0 };
     if (it.type === "manga") { var tc = 0, dc = 0, pg = 0; it.chapters.forEach(function (c) { tc++; if (c.d) dc++; else pg += c.p || 0; }); return { total: tc, done: dc, pages: pg }; }
     var t = 0, d = 0;
-    it.seasons.forEach(function (s) { s.eps.forEach(function (e) { t++; if (e.d) d++; }); });
+    it.seasons.forEach(function (s) { s.eps.forEach(function (e) { if (isFuture(e)) return; t++; if (e.d) d++; }); });
     return { total: t, done: d };
   }
   function statusOf(it) { var s = stats(it); if (s.done === 0) return "todo"; return s.done >= s.total ? "done" : "doing"; }
@@ -400,7 +482,7 @@ datalist { display: none; }
     list.forEach(function (it) {
       if (it.type === "film") { if (!it.done) a.films++; }
       else if (it.type === "manga") { it.chapters.forEach(function (c) { if (!c.d) { a.ch++; a.pages += c.p || 0; } }); }
-      else { it.seasons.forEach(function (s) { s.eps.forEach(function (e) { if (!e.d) a.eps++; }); }); }
+      else { it.seasons.forEach(function (s) { s.eps.forEach(function (e) { if (!e.d && !isFuture(e)) a.eps++; }); }); }
     });
     return a;
   }
@@ -469,9 +551,11 @@ datalist { display: none; }
       .then(function (r) { if (!r.ok) throw { code: r.status }; return r.json(); })
       .then(function (j) { if (j.errors) throw { code: "gql" }; return j.data; });
   }
-  var AL_QUERY = "query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){id title{romaji english} coverImage{large} genres format episodes chapters startDate{year} streamingEpisodes{title} description(asHtml:false)}}}";
+  var AL_FIELDS = "id title{romaji english} coverImage{large} genres format status episodes chapters startDate{year month day} streamingEpisodes{title} description(asHtml:false) nextAiringEpisode{airingAt episode} relations{edges{relationType node{id type format status title{romaji english} startDate{year month day}}}}";
+  var AL_QUERY = "query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){" + AL_FIELDS + "}}}";
+  var AL_ID = "query($id:Int){Media(id:$id){" + AL_FIELDS + "}}";
 
-  function searchTitles(type, q) {
+  function rawSearch(type, q) {
     if (type === "film") {
       return tmdb("/search/movie", { query: q, include_adult: "false" }).then(function (d) {
         return (d.results || []).slice(0, 8).map(function (m) { return { src: "tmdb", id: m.id, title: m.title, sub: (m.release_date || "").slice(0, 4), cover: m.poster_path ? IMG + m.poster_path : "", plot: m.overview || "", lang: "it" }; });
@@ -493,6 +577,82 @@ datalist { display: none; }
       });
     });
   }
+  /* se il titolo ha errori di battitura, prova anche con singole parole e con l'inizio, poi ordina per somiglianza */
+  function searchTitles(type, q) {
+    return rawSearch(type, q).then(function (r0) {
+      var best = r0.reduce(function (m, r) { return Math.max(m, sim(q, r.title)); }, 0);
+      if (r0.length && best >= 0.8) return r0;
+      var qn = norm(q), vars = [];
+      qn.split(" ").filter(function (w) { return w.length >= 3; }).slice(0, 3).forEach(function (w) { if (w !== qn && vars.indexOf(w) < 0) vars.push(w); });
+      if (qn.length >= 5) { var pre = qn.slice(0, Math.max(3, Math.ceil(qn.length * 0.6))).trim(); if (pre !== qn && vars.indexOf(pre) < 0) vars.push(pre); }
+      if (!vars.length) return r0;
+      return Promise.all(vars.map(function (v) { return rawSearch(type, v).catch(function () { return []; }); })).then(function (lists) {
+        var seen = {}, all = [];
+        [r0].concat(lists).forEach(function (l) { l.forEach(function (r) { var k = r.src + ":" + r.id; if (!seen[k]) { seen[k] = 1; r._s = sim(q, r.title); all.push(r); } }); });
+        all = all.filter(function (r) { return r._s >= 0.45; }).sort(function (a, b) { return b._s - a._s; }).slice(0, 8);
+        return all.length ? all : r0;
+      });
+    });
+  }
+
+  function epPlot(s) { var x = cleanPlot(s); return x.length > 400 ? x.slice(0, 400).replace(/\s+\S*$/, "") + "…" : x; }
+  function tvSeasons(eps) {
+    var by = {};
+    eps.forEach(function (e) { if (e.number == null) return; (by[e.season] = by[e.season] || []).push(e); });
+    return Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (k) {
+      var l = by[k].sort(function (a, b) { return a.number - b.number; });
+      return { count: l.length, titles: l.map(function (e) { return e.name || ""; }), plots: l.map(function (e) { return epPlot(e.summary); }), dates: l.map(function (e) { return e.airdate || ""; }) };
+    });
+  }
+  function showFromTvmaze(id) {
+    return jget("https://api.tvmaze.com/shows/" + id + "?embed=episodes").then(function (s) {
+      return { raw: s, seasons: tvSeasons((s._embedded && s._embedded.episodes) || []) };
+    });
+  }
+  function showFromTmdb(id) {
+    return tmdb("/tv/" + id, {}).then(function (t) {
+      var sl = (t.seasons || []).filter(function (s) { return s.season_number > 0 && s.episode_count > 0; });
+      return Promise.all(sl.map(function (s) { return tmdb("/tv/" + id + "/season/" + s.season_number, {}).catch(function () { return null; }); })).then(function (sd) {
+        var seasons = sl.map(function (s, i) {
+          var eps = (sd[i] && sd[i].episodes) || [];
+          return { count: eps.length || s.episode_count, titles: eps.map(function (e) { return e.name || ""; }), plots: eps.map(function (e) { return epPlot(e.overview); }), dates: eps.map(function (e) { return e.air_date || ""; }) };
+        });
+        return { raw: t, seasons: seasons };
+      });
+    });
+  }
+  function animeSeason(m) {
+    var map = {}, dates = [], titles = [], nx = m.nextAiringEpisode, count = m.episodes || 0, i;
+    (m.streamingEpisodes || []).forEach(function (s) {
+      var x = /^(?:Episode|Episodio|Ep\.?)\s*(\d+)\s*[-–:.]?\s*(.*)$/i.exec(s.title || "");
+      if (x) map[+x[1]] = x[2];
+    });
+    if (nx && nx.episode) { count = nx.episode; dates[nx.episode - 1] = tsDate(nx.airingAt); }
+    for (i = 1; i <= count; i++) titles.push(map[i] || "");
+    return { count: count, titles: titles, dates: dates, plots: [] };
+  }
+  function seqOf(m) {
+    var e = ((m.relations && m.relations.edges) || []).filter(function (x) { return x.relationType === "SEQUEL" && x.node && x.node.type === "ANIME"; });
+    if (!e.length) return null;
+    var tv = e.filter(function (x) { return x.node.format === "TV" || x.node.format === "TV_SHORT" || x.node.format === "ONA"; });
+    var n = (tv[0] || e[0]).node, sd = n.startDate || {};
+    return { id: n.id, title: n.title.english || n.title.romaji, status: n.status, y: sd.year || 0, m: sd.month || 0, d: sd.day || 0 };
+  }
+  function seqDate(q) { return q && q.y && q.m && q.d ? q.y + "-" + pad(q.m) + "-" + pad(q.d) : ""; }
+  function seqLabel(q) { return q.y ? (q.m ? MESI[q.m - 1] + " " : "") + q.y : "data da annunciare"; }
+  /* le trame degli episodi degli anime si prendono da TVmaze, solo se la struttura coincide */
+  function animePlots(title, count) {
+    return jget("https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(title)).then(function (l) {
+      var best = null, bs = 0;
+      l.forEach(function (x) { var s = sim(title, x.show.name); if (s > bs) { bs = s; best = x.show; } });
+      if (!best || bs < 0.8) return null;
+      return showFromTvmaze(best.id).then(function (r) {
+        var m = r.seasons.filter(function (s) { return s.count === count; })[0];
+        if (!m && r.seasons.length === 1 && r.seasons[0].count >= count) m = r.seasons[0];
+        return m ? { plots: m.plots, titles: m.titles } : null;
+      });
+    }).catch(function () { return null; });
+  }
 
   function details(type, r) {
     if (type === "film") {
@@ -501,41 +661,201 @@ datalist { display: none; }
       });
     }
     if (type === "serie" && r.src === "tmdb") {
-      return tmdb("/tv/" + r.id, {}).then(function (t) {
-        var sl = (t.seasons || []).filter(function (s) { return s.season_number > 0 && s.episode_count > 0; });
-        return Promise.all(sl.map(function (s) { return tmdb("/tv/" + r.id + "/season/" + s.season_number, {}).catch(function () { return null; }); })).then(function (sd) {
-          var seasons = sl.map(function (s, i) {
-            var eps = (sd[i] && sd[i].episodes) || [];
-            var titles = eps.map(function (e) { return e.name || ""; });
-            return { count: titles.length || s.episode_count, titles: titles };
-          });
-          return { type: "serie", title: t.name || r.title, genre: normGenre(t.genres && t.genres[0] && t.genres[0].name), cover: r.cover, seasons: seasons, chapters: null };
-        });
+      return showFromTmdb(r.id).then(function (x) {
+        return { type: "serie", title: x.raw.name || r.title, genre: normGenre(x.raw.genres && x.raw.genres[0] && x.raw.genres[0].name), cover: r.cover, seasons: x.seasons, chapters: null, src: { k: "tmdb", id: r.id }, epLang: "it" };
       });
     }
     if (type === "serie") {
-      return jget("https://api.tvmaze.com/shows/" + r.id + "?embed=episodes").then(function (s) {
-        var eps = (s._embedded && s._embedded.episodes) || [], by = {};
-        eps.forEach(function (e) { if (e.number == null) return; (by[e.season] = by[e.season] || []).push(e); });
-        var seasons = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (k) {
-          var l = by[k].sort(function (a, b) { return a.number - b.number; });
-          return { count: l.length, titles: l.map(function (e) { return e.name || ""; }) };
-        });
-        return { type: "serie", title: s.name, genre: normGenre((s.genres || []).filter(function (g) { return g !== "Anime"; })[0] || (s.genres || [])[0]), cover: s.image ? s.image.medium : r.cover, seasons: seasons, chapters: null };
+      return showFromTvmaze(r.id).then(function (x) {
+        var s = x.raw;
+        return { type: "serie", title: s.name, genre: normGenre((s.genres || []).filter(function (g) { return g !== "Anime"; })[0] || (s.genres || [])[0]), cover: s.image ? s.image.medium : r.cover, seasons: x.seasons, chapters: null, src: { k: "tvmaze", id: r.id }, epLang: "en" };
       });
     }
     var m = r.raw, genre = normGenre((m.genres || [])[0]);
     if (type === "manga") {
       return Promise.resolve({ type: "manga", title: r.title, genre: genre, cover: r.cover, seasons: [], chapters: { count: m.chapters || 0, avg: 20, titles: [] }, needCount: !m.chapters, hint: m.chapters ? "" : "Il numero dei capitoli non è indicato (opera in corso): scrivi quanti ne hai." });
     }
-    var map = {};
-    (m.streamingEpisodes || []).forEach(function (s) {
-      var x = /^(?:Episode|Episodio|Ep\.?)\s*(\d+)\s*[-–:.]?\s*(.*)$/i.exec(s.title || "");
-      if (x) map[+x[1]] = x[2];
+    var sn = animeSeason(m), count = sn.count, seq = seqOf(m);
+    var draft = { type: "anime", title: r.title, genre: genre, cover: r.cover, seasons: [sn], chapters: null, needCount: !count, hint: count ? "" : "Il numero degli episodi non è indicato (serie in corso): controlla il valore.", src: { k: "anilist", id: r.id }, seq: seq };
+    if (!count) { sn.count = 12; return Promise.resolve(draft); }
+    return animePlots(r.title, count).then(function (pl) {
+      if (pl) { sn.plots = pl.plots; sn.titles = sn.titles.map(function (x, i) { return x || pl.titles[i] || ""; }); draft.epLang = "en"; }
+      return draft;
     });
-    var count = m.episodes || 0, titles = [];
-    for (var i = 1; i <= count; i++) titles.push(map[i] || "");
-    return Promise.resolve({ type: "anime", title: r.title, genre: genre, cover: r.cover, seasons: [{ count: count || 12, titles: titles }], chapters: null, needCount: !count, hint: count ? "" : "Il numero degli episodi non è indicato (serie in corso): controlla il valore." });
+  }
+
+  /* ---------- aggiornamento online di episodi, trame e date ---------- */
+  function mergeSeasons(it, fresh) {
+    fresh.forEach(function (fs, si) {
+      var cs = it.seasons[si];
+      if (!cs) { cs = { eps: [] }; it.seasons[si] = cs; }
+      for (var k = 0; k < fs.count; k++) {
+        var e = cs.eps[k];
+        if (!e) { e = { t: "", d: 0 }; cs.eps[k] = e; }
+        if (fs.titles && fs.titles[k] && (!e.t || /^(tba|tbd|episod[eio]\s*\d*)$/i.test(e.t.trim()))) e.t = fs.titles[k];
+        if (!e.p && fs.plots && fs.plots[k]) e.p = fs.plots[k];
+        if (fs.dates && fs.dates[k]) e.a = fs.dates[k];
+      }
+    });
+  }
+  function hasEpPlots(it) { return it.seasons.some(function (s) { return s.eps.some(function (e) { return e.p; }); }); }
+  function inLibrary(k, id) { return Array.from(state.items.values()).some(function (x) { return x.src && x.src.k === k && x.src.id === id; }); }
+  function epName(it, si, ei) { var e = it.seasons[si].eps[ei]; return "S" + (si + 1) + " E" + pad(ei + 1) + (e.t ? " · " + e.t : ""); }
+
+  function refreshItem(it) {
+    var src = it.src, p;
+    if (!src) return Promise.reject({ code: "nosrc" });
+    if (src.k === "tvmaze") p = showFromTvmaze(src.id).then(function (r) { return { seasons: r.seasons, lang: "en" }; });
+    else if (src.k === "tmdb") p = showFromTmdb(src.id).then(function (r) { return { seasons: r.seasons, lang: "it" }; });
+    else p = anilist(AL_ID, { id: src.id }).then(function (d) {
+      var m = d.Media, f = { seasons: [animeSeason(m)], seq: seqOf(m), lang: "" };
+      if (hasEpPlots(it) || (it.plT && Date.now() - it.plT < 7 * 864e5)) return f;
+      return animePlots(it.title, Math.max(f.seasons[0].count, it.seasons[0] ? it.seasons[0].eps.length : 0)).then(function (pl) {
+        it.plT = Date.now();
+        if (pl) { f.seasons[0].plots = pl.plots; f.seasons[0].titles = f.seasons[0].titles.map(function (x, i) { return x || pl.titles[i] || ""; }); f.lang = "en"; }
+        return f;
+      });
+    });
+    return p.then(function (f) {
+      var first = it.nt === undefined, today = todayStr(), news = [], keys = [], fresh = [];
+      mergeSeasons(it, f.seasons);
+      if (f.lang && hasEpPlots(it)) it.epLang = f.lang;
+      it.seasons.forEach(function (s, si) { s.eps.forEach(function (e, ei) { if (e.a && e.a <= today) { var k = si + ":" + ei; keys.push(k); if (!first && it.nt.indexOf(k) < 0) fresh.push([si, ei]); } }); });
+      it.nt = keys;
+      if (fresh.length) {
+        var f0 = fresh[0], l0 = fresh[fresh.length - 1];
+        news.push({ k: "ep:" + it.id + ":" + l0.join(":"), id: it.id, title: it.title, text: fresh.length === 1 ? "Nuova puntata disponibile: " + epName(it, f0[0], f0[1]) : pl(fresh.length, "nuova puntata disponibile", "nuove puntate disponibili") + ": da " + epName(it, f0[0], f0[1]).split(" · ")[0] + " a " + epName(it, l0[0], l0[1]).split(" · ")[0] });
+      }
+      if (it.ns !== undefined && it.seasons.length > it.ns) {
+        var ns = it.seasons.length - 1, d0 = it.seasons[ns].eps.map(function (e) { return e.a; }).filter(Boolean).sort()[0];
+        news.push({ k: "season:" + it.id + ":" + ns, id: it.id, title: it.title, text: "Nuova stagione annunciata: Stagione " + (ns + 1) + (d0 ? " · dal " + dateIT(d0) : "") });
+      }
+      it.ns = it.seasons.length;
+      if (f.seq) {
+        var old = it.seq;
+        it.seq = f.seq;
+        if (f.seq.status !== "NOT_YET_RELEASED" && it.seqn !== f.seq.id) {
+          if (old !== undefined && !inLibrary("anilist", f.seq.id)) news.push({ k: "seq:" + it.id + ":" + f.seq.id, id: it.id, title: it.title, text: "Nuova stagione disponibile: " + f.seq.title });
+          it.seqn = f.seq.id;
+        }
+      }
+      it.chk = Date.now();
+      news.forEach(function (n) { addNews(n); });
+      return news;
+    });
+  }
+  function linkItem(it) {
+    return searchTitles(it.type, it.title).then(function (r) {
+      var best = null, bs = 0;
+      r.forEach(function (x) { var s = sim(it.title, x.title); if (s > bs) { bs = s; best = x; } });
+      if (!best || bs < 0.6) throw { code: "nomatch" };
+      it.src = { k: best.src, id: best.id };
+      return best;
+    });
+  }
+
+  /* ---------- novità e avvisi ---------- */
+  function loadNews() {
+    var a = [];
+    try { a = JSON.parse(lsGet(KEY_NEWS) || "[]"); } catch (e) { a = []; }
+    state.news = (Array.isArray(a) ? a : []).filter(function (n) { return n && n.k && n.k !== "app:" + APP_VERSION; });
+  }
+  function saveNews() { lsSet(KEY_NEWS, JSON.stringify(state.news.slice(0, 60))); }
+  function unread() { return state.news.filter(function (n) { return !n.r; }).length; }
+  function updateBadge() { var d = $("#upbtn .dot"); if (d) d.hidden = !unread(); }
+  function sysNotify(title, body, id) {
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      var o = { body: body, icon: "icon-192.png", badge: "icon-192.png", tag: "streamlog-" + (id || "app"), data: { id: id || "" } };
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function (reg) { if (reg && reg.showNotification) reg.showNotification(title, o); else new Notification(title, o); }).catch(function () {});
+      } else new Notification(title, o);
+    } catch (e) {}
+  }
+  function addNews(n) {
+    if (state.news.some(function (x) { return x.k === n.k; })) return false;
+    n.d = todayStr(); n.at = Date.now(); n.r = 0;
+    state.news.unshift(n); saveNews(); updateBadge();
+    sysNotify(n.title, n.text, n.id);
+    return true;
+  }
+  var checking = false;
+  function checkUpdates(force) {
+    if (checking) return Promise.resolve(0);
+    var now = Date.now(), H6 = 6 * 3600e3;
+    if (!force && now - (+lsGet(KEY_CHECK) || 0) < H6) return Promise.resolve(0);
+    var list = Array.from(state.items.values()).filter(function (it) {
+      return (it.type === "serie" || it.type === "anime") && it.src && (it.src.k !== "tmdb" || tmdbKey()) && (force || now - (it.chk || 0) > H6);
+    }).slice(0, 60);
+    if (!list.length) { lsSet(KEY_CHECK, String(now)); return Promise.resolve(0); }
+    checking = true;
+    var found = 0;
+    return list.reduce(function (pr, it) {
+      return pr.then(function () { return refreshItem(it).then(function (n) { found += n.length; }).catch(function () {}); });
+    }, Promise.resolve()).then(function () {
+      checking = false; lsSet(KEY_CHECK, String(Date.now()));
+      persist(); updateBadge();
+      if (state.view === "app" && state.screen === "upcoming") render();
+      else if (state.view === "app" && state.screen === "item") render();
+      return found;
+    });
+  }
+  function upcomingList() {
+    var out = [];
+    state.items.forEach(function (it) {
+      if (it.type !== "serie" && it.type !== "anime") return;
+      (it.seasons || []).forEach(function (s, si) {
+        var allFut = s.eps.length && s.eps.every(isFuture);
+        s.eps.forEach(function (e, ei) { if (isFuture(e)) out.push({ a: e.a, it: it, si: si, ei: ei, e: e, ns: allFut && ei === 0 && si > 0 }); });
+      });
+      var q = it.seq;
+      if (q && q.status === "NOT_YET_RELEASED" && !inLibrary("anilist", q.id)) out.push({ a: seqDate(q), it: it, seq: q });
+    });
+    return out.sort(function (x, y) { if (!x.a) return y.a ? 1 : 0; if (!y.a) return -1; return x.a < y.a ? -1 : x.a > y.a ? 1 : 0; });
+  }
+  function upcomingHTML() {
+    var list = upcomingList(), h = '<button class="back" data-act="back">← Tutta la libreria</button>' +
+      '<section class="intro"><span class="eyebrow">Calendario</span><h1>In arrivo</h1><p>' + (list.length ? pl(list.length, "uscita in programma", "uscite in programma") : "Nessuna uscita in programma") + "</p></section>" +
+      '<div class="row-actions"><button class="btn small" data-act="upcheck">Controlla ora</button></div>';
+    if (state.news.length) {
+      h += '<section class="uplist"><h2 class="sech">Novità</h2>' + state.news.slice(0, 12).map(function (n) {
+        var tag = n.id && state.items.get(n.id) ? "button" : "div";
+        return "<" + tag + ' class="newsrow' + (n.r ? "" : " new") + '"' + (tag === "button" ? ' data-act="newsopen" data-id="' + esc(n.id) + '"' : "") + '><span class="tx"><b>' + esc(n.title) + "</b><span>" + esc(n.text) + '</span><span class="mono">' + esc(dateIT(n.d)) + "</span></span></" + tag + ">";
+      }).join("") + "</section>";
+    }
+    if (!list.length) {
+      var linked = Array.from(state.items.values()).some(function (it) { return it.src && (it.type === "serie" || it.type === "anime"); });
+      h += '<section class="empty"><h2>Niente in programma</h2><p>' + (linked ? "I titoli collegati ai database non hanno nuove puntate o stagioni annunciate. Le date si aggiornano da sole quando apri l'app." : "Le date di uscita arrivano dai database online. Apri una serie o un anime e tocca “Aggiorna da internet” per collegarla.") + "</p></section>";
+      return h;
+    }
+    var cur = null;
+    list.forEach(function (x) {
+      var g = x.a || "?";
+      if (g !== cur) { if (cur !== null) h += "</section>"; h += '<section class="uplist"><h2 class="sech">' + (x.a ? esc(dayLabel(x.a)) : "Data da annunciare") + "</h2>"; cur = g; }
+      var line = x.seq ? "Nuova stagione · " + esc(x.seq.title) + (x.a ? "" : " · " + esc(seqLabel(x.seq))) : (x.ns ? "Nuova stagione · Stagione " + (x.si + 1) : esc(epName(x.it, x.si, x.ei)));
+      h += '<button class="uprow" data-act="newsopen" data-id="' + esc(x.it.id) + '"><span class="th" style="' + bgStyle(x.it) + '"></span><span class="tx"><b>' + esc(x.it.title) + "</b><span>" + line + "</span></span></button>";
+    });
+    return h + "</section>";
+  }
+  function markNewsRead() { state.news.forEach(function (n) { n.r = 1; }); saveNews(); updateBadge(); }
+
+  /* ---------- nuova versione dell'app ---------- */
+  function showUpdate(v) {
+    var el = $("#upd"); if (el) el.hidden = false;
+    addNews({ k: "app:" + v, id: "", title: "StreamLog", text: "È disponibile una nuova versione dell'app." });
+  }
+  function checkAppVersion() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (txt) {
+      var m = /var APP_VERSION = "([^"]+)"/.exec(txt);
+      if (m && m[1] !== APP_VERSION) showUpdate(m[1]);
+    }).catch(function () {});
+  }
+  function notifState() {
+    if (!("Notification" in window)) return "Questo browser non supporta gli avvisi.";
+    if (Notification.permission === "granted") return "Avvisi attivi.";
+    if (Notification.permission === "denied") return "Avvisi bloccati: riattivali dalle impostazioni del sito nel telefono.";
+    return "Avvisi non ancora attivati.";
   }
 
   function errInfo(e) {
@@ -547,6 +867,7 @@ datalist { display: none; }
 
   /* ---------- schermate ---------- */
   var ICON_SUN = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var ICON_CAL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var ICON_BOOK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5m0-13c2-1.5 5-1.9 8-1.5v13c-3-.4-6 0-8 1.5m0-13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   var ICON_SPARK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 15v4M17 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -554,6 +875,7 @@ datalist { display: none; }
   function renderHead() {
     $("#head").innerHTML = '<header class="top"><button class="logo" data-act="landing" aria-label="Torna alla pagina iniziale"><span class="mark" aria-hidden="true">S</span><span class="word">StreamLog</span></button>' +
       '<div class="tools"><span id="savestate" class="savestate">Solo su questo dispositivo</span>' +
+      '<button class="round" id="upbtn" data-act="upcoming" aria-label="In arrivo e novità">' + ICON_CAL + '<span class="dot" hidden></span></button>' +
       '<button class="round" data-act="settings" aria-label="Impostazioni e backup">' + ICON_BOOK + "</button>" +
       '<button class="round hot" data-act="suggest" aria-label="Cosa guardo stasera">' + ICON_SPARK + "</button></div></header>";
   }
@@ -583,7 +905,7 @@ datalist { display: none; }
       if (genre && (it.genre || NOGENRE) !== genre) return false;
       if (state.type !== "all" && it.type !== state.type) return false;
       if (state.status !== "all" && statusOf(it) !== state.status) return false;
-      if (q && it.title.toLowerCase().indexOf(q) < 0 && (it.genre || "").toLowerCase().indexOf(q) < 0) return false;
+      if (q && !matchQ(it, q)) return false;
       return true;
     });
   }
@@ -628,17 +950,24 @@ datalist { display: none; }
 
   function seasonsHTML(it) {
     return '<div class="stack">' + it.seasons.map(function (s, si) {
+      var aired = s.eps.filter(function (e) { return !isFuture(e); }).length;
       var done = s.eps.filter(function (e) { return e.d; }).length, closed = !state.opened.has(si), rows = "";
       if (!closed) {
         rows = s.eps.map(function (e, ei) {
           var n = ei + 1;
           if (state.edit) return '<div class="row edit"><span class="no">E' + pad(n) + '</span><input class="t-in" id="ep-' + si + "-" + ei + '" data-act="eptitle" data-s="' + si + '" data-e="' + ei + '" value="' + esc(e.t) + '" placeholder="Episodio ' + n + '" aria-label="Titolo episodio ' + n + '"><button class="x" data-act="epdel" data-s="' + si + '" data-e="' + ei + '" aria-label="Elimina episodio ' + n + '">✕</button></div>';
-          return '<label class="row' + (e.d ? " done" : "") + '"><input type="checkbox" data-act="ep" data-s="' + si + '" data-e="' + ei + '"' + (e.d ? " checked" : "") + '><span class="no">E' + pad(n) + '</span><span class="t' + (e.t ? "" : " ph") + '">' + esc(e.t || "Episodio " + n) + "</span></label>";
+          var fut = isFuture(e), open = state.epOpen.has(si + ":" + ei), txt = "";
+          if (open) {
+            txt = '<div class="eptxt">' + (e.p ? "<p>" + esc(e.p) + "</p>" + (it.epLang === "en" ? '<span class="mono">Trama in inglese</span>' : "") : '<p class="mono">Nessuna trama disponibile per questo episodio.</p>') +
+              (e.a ? '<span class="mono">' + (fut ? "Esce il " : "Uscito il ") + esc(dateIT(e.a)) + "</span>" : "") + "</div>";
+          }
+          return '<div class="ep"><div class="row' + (e.d ? " done" : "") + (fut ? " soon" : "") + '"><label class="cbw"><input type="checkbox" data-act="ep" data-s="' + si + '" data-e="' + ei + '" aria-label="Segna episodio ' + n + '"' + (e.d ? " checked" : "") + (fut ? " disabled" : "") + '></label>' +
+            '<button type="button" class="epbtn" data-act="epopen" data-s="' + si + '" data-e="' + ei + '" aria-expanded="' + open + '"><span class="no">E' + pad(n) + '</span><span class="t' + (e.t ? "" : " ph") + '">' + esc(e.t || "Episodio " + n) + "</span>" + (fut ? '<span class="pg">dal ' + esc(dateIT(e.a)) + "</span>" : "") + "</button></div>" + txt + "</div>";
         }).join("");
       }
       var tail = state.edit && !closed ? '<div class="tail"><button class="btn small" data-act="epadd" data-s="' + si + '" data-n="1">+ 1 episodio</button><button class="btn small" data-act="epadd" data-s="' + si + '" data-n="10">+ 10 episodi</button><button class="btn small danger" data-act="sdel" data-s="' + si + '">Elimina stagione</button></div>' : "";
-      return '<section class="season"><header><button class="toggle" data-act="sopen" data-s="' + si + '" aria-expanded="' + !closed + '">Stagione ' + (si + 1) + '<span class="mono">' + done + " / " + s.eps.length + "</span></button>" +
-        (state.edit ? "" : '<button class="btn small" data-act="sall" data-s="' + si + '">' + (done === s.eps.length && s.eps.length ? "Deseleziona tutta" : "Segna tutta") + "</button>") + "</header>" + rows + tail + "</section>";
+      return '<section class="season"><header><button class="toggle" data-act="sopen" data-s="' + si + '" aria-expanded="' + !closed + '">Stagione ' + (si + 1) + '<span class="mono">' + (aired || !s.eps.length ? done + " / " + aired : "in arrivo") + "</span></button>" +
+        (state.edit || !aired ? "" : '<button class="btn small" data-act="sall" data-s="' + si + '">' + (done === aired ? "Deseleziona tutta" : "Segna tutta") + "</button>") + "</header>" + rows + tail + "</section>";
     }).join("") + (state.edit ? '<button class="btn" data-act="sadd">+ Aggiungi stagione</button>' : "") + "</div>";
   }
   function chaptersHTML(it) {
@@ -677,7 +1006,8 @@ datalist { display: none; }
       '<section class="hero"><div class="thumb" style="' + bgStyle(it) + '">' + (it.cover ? "" : '<span class="initial">' + initial(it.title) + "</span>") + "</div>" +
       '<div class="info"><span class="kicker">' + TYPE_LABEL[it.type] + " · " + esc(it.genre || NOGENRE) + "</span><h1>" + esc(it.title) + "</h1>" +
       '<div class="bar s"><i style="width:' + pct + '%"></i></div><p class="mono">' + s.done + " / " + s.total + " " + unit + " · " + esc(remainingText(it)) + "</p>" +
-      '<div class="actions"><button class="btn small" data-act="edit">' + (state.edit ? "Fine modifica" : "Modifica") + "</button></div></div></section>" + (state.edit ? "" : plotHTML(it)) +
+      '<div class="actions"><button class="btn small" data-act="edit">' + (state.edit ? "Fine modifica" : "Modifica") + "</button>" +
+      ((it.type === "serie" || it.type === "anime") && !state.edit ? '<button class="btn small" data-act="refresh">Aggiorna da internet</button>' : "") + "</div></div></section>" + (state.edit ? "" : plotHTML(it)) +
       (state.edit ? editPanel(it) : "") + body;
   }
   function render(top) {
@@ -687,6 +1017,7 @@ datalist { display: none; }
     if (state.screen === "item" && !state.items.get(state.id)) { state.screen = state.genre ? "genre" : "home"; state.edit = false; }
     if (state.screen === "genre" && !Array.from(state.items.values()).some(function (i) { return (i.genre || NOGENRE) === state.genre; })) { state.screen = "home"; state.genre = null; }
     if (state.screen === "item") m.innerHTML = itemHTML(state.items.get(state.id));
+    else if (state.screen === "upcoming") { m.innerHTML = upcomingHTML(); setTimeout(markNewsRead, 600); }
     else if (!state.items.size) m.innerHTML = emptyHTML();
     else if (state.screen === "genre") { m.innerHTML = '<button class="back" data-act="back">← Tutta la libreria</button><div class="title-row"><h1>' + esc(state.genre) + "</h1></div>" + filtersHTML() + '<div id="list"></div>'; renderList(); }
     else { m.innerHTML = filtersHTML() + introHTML() + '<div id="list"></div>'; renderList(); }
@@ -697,7 +1028,7 @@ datalist { display: none; }
     state.screen = screen;
     if ("genre" in opts) state.genre = opts.genre;
     if ("id" in opts) state.id = opts.id;
-    state.edit = false; state.confirmDel = false; state.opened = new Set(); state.chOpen = false; state.plotOpen = false;
+    state.edit = false; state.confirmDel = false; state.opened = new Set(); state.epOpen = new Set(); state.chOpen = false; state.plotOpen = false;
     render(true);
     if (!opts.noPush) pushNav();
   }
@@ -804,7 +1135,7 @@ datalist { display: none; }
     var tot = d.seasons.reduce(function (acc, sn) { return acc + sn.count; }, 0);
     var inner = d.seasons.map(function (sn, i) {
       var li = "";
-      for (var k = 0; k < sn.count; k++) li += "<li>" + esc((sn.titles && sn.titles[k]) || "Episodio " + (k + 1)) + "</li>";
+      for (var k = 0; k < sn.count; k++) li += "<li>" + esc((sn.titles && sn.titles[k]) || "Episodio " + (k + 1)) + (sn.dates && sn.dates[k] && sn.dates[k] > todayStr() ? " · dal " + esc(dateIT(sn.dates[k])) : "") + "</li>";
       return "<details><summary>Stagione " + (i + 1) + " · " + pl(sn.count, "episodio", "episodi") + "</summary><ol>" + li + "</ol></details>";
     }).join("");
     return '<details class="tendina"><summary>' + pl(d.seasons.length, "stagione", "stagioni") + " · " + pl(tot, "episodio", "episodi") + '</summary><div class="tl">' + inner + "</div></details>";
@@ -848,6 +1179,9 @@ datalist { display: none; }
       '<label class="f" for="tkey">Chiave API (v3) o token di lettura<input id="tkey" type="password" autocomplete="off" value="' + esc(tmdbKey()) + '" placeholder="Incolla qui la chiave"></label>' +
       '<div class="row-actions"><button type="button" class="btn small primary" data-act="savekey">Salva</button><button type="button" class="btn small" data-act="testkey">Prova la chiave</button>' + (has ? '<button type="button" class="btn small danger" data-act="rmkey">Rimuovi</button>' : "") + "</div>" +
       '<p id="smsg" class="note" role="status">' + esc(s.msg || "") + "</p></section>" +
+      '<section class="panel"><strong>Avvisi</strong><p class="note">Ti avviso quando esce una nuova puntata o una nuova stagione dei titoli collegati e quando c\'è una nuova versione dell\'app. Il controllo avviene quando apri StreamLog, al massimo ogni 6 ore.</p>' +
+      '<div class="row-actions"><button type="button" class="btn small primary" data-act="notifon">Attiva gli avvisi sul telefono</button><button type="button" class="btn small" data-act="upcheck">Controlla novità ora</button></div>' +
+      '<p id="nmsg" class="note" role="status">' + esc(notifState()) + "</p></section>" +
       '<section class="panel"><strong>Backup</strong><p class="note">I dati sono salvati nel browser di questo dispositivo. Esporta un file di backup per tenerli al sicuro o per spostarli su un altro dispositivo.</p>' +
       '<div class="row-actions"><button type="button" class="btn small" data-act="export">Esporta backup</button><label class="btn small" for="imp">Importa backup</label><input id="imp" type="file" accept="application/json,.json" hidden></div></section>';
   }
@@ -870,9 +1204,24 @@ datalist { display: none; }
       for (var i = 0; i < count; i++) it.chapters.push({ t: (d.chapters.titles[i] || "").trim(), p: avg, d: 0 });
       return it;
     }
-    var src = d.seasons.map(function (s) { return { count: Math.min(Math.max(parseInt(s.count, 10) || 0, 0), 3000), titles: s.titles || [] }; }).filter(function (s) { return s.count > 0; });
+    var src = d.seasons.map(function (s) { return { count: Math.min(Math.max(parseInt(s.count, 10) || 0, 0), 3000), titles: s.titles || [], plots: s.plots || [], dates: s.dates || [] }; }).filter(function (s) { return s.count > 0; });
     if (!src.length) return null;
-    it.seasons = src.map(function (s) { var eps = []; for (var i = 0; i < s.count; i++) eps.push({ t: (s.titles[i] || "").trim(), d: 0 }); return { eps: eps }; });
+    it.seasons = src.map(function (s) {
+      var eps = [];
+      for (var i = 0; i < s.count; i++) {
+        var e = { t: (s.titles[i] || "").trim(), d: 0 };
+        if (s.plots[i]) e.p = s.plots[i];
+        if (s.dates[i]) e.a = s.dates[i];
+        eps.push(e);
+      }
+      return { eps: eps };
+    });
+    if (d.src) { it.src = d.src; it.epLang = d.epLang || ""; }
+    if (d.seq) { it.seq = d.seq; if (d.seq.status !== "NOT_YET_RELEASED") it.seqn = d.seq.id; }
+    it.ns = it.seasons.length;
+    var today = todayStr(), nt = [];
+    it.seasons.forEach(function (s, si) { s.eps.forEach(function (e, ei) { if (e.a && e.a <= today) nt.push(si + ":" + ei); }); });
+    it.nt = nt;
     return it;
   }
 
@@ -951,6 +1300,20 @@ datalist { display: none; }
     }).catch(function (e) { toast(errInfo(e).text); });
   }
   function cur() { return state.items.get(state.id); }
+  function doRefresh(it) {
+    if (!it) return;
+    toast("Cerco episodi, trame e date…");
+    var p = it.src ? Promise.resolve() : linkItem(it);
+    p.then(function () { return refreshItem(it); }).then(function (news) {
+      touch(it); updateBadge();
+      var plots = 0, soon = 0;
+      it.seasons.forEach(function (s) { s.eps.forEach(function (e) { if (e.p) plots++; if (isFuture(e)) soon++; }); });
+      if (state.id === it.id && state.screen === "item") render();
+      toast("Aggiornato: " + pl(plots, "trama", "trame") + ", " + pl(soon, "uscita in arrivo", "uscite in arrivo") + (news.length ? " · c'è una novità" : "") + ".");
+    }).catch(function (e) {
+      toast(e && e.code === "nomatch" ? "Non ho trovato questo titolo online." : e && e.code === "nokey" ? "Per questa serie serve la chiave TMDB (Impostazioni)." : errInfo(e).text);
+    });
+  }
   function change(it) { touch(it); render(); }
 
   document.addEventListener("click", function (ev) {
@@ -967,6 +1330,22 @@ datalist { display: none; }
       case "opensug": var pk = sh.pick; closeSheet(); if (pk) { state.q = ""; go("item", { id: pk.id, genre: null }); } break;
       case "closeSheet": closeSheet(); break;
       case "prevyes": var pi = state.items.get(sh.id); if (pi) { markPrev(pi, sh.si, sh.ei); touch(pi); } closeSheet(); render(); break;
+      case "upcoming": go("upcoming"); break;
+      case "newsopen": if (state.items.get(ds.id)) { state.q = ""; go("item", { id: ds.id }); } break;
+      case "epopen": var ek = ds.s + ":" + ds.e; if (state.epOpen.has(ek)) state.epOpen.delete(ek); else state.epOpen.add(ek); render(); break;
+      case "refresh": doRefresh(cur()); break;
+      case "upcheck":
+        toast("Controllo le novità…");
+        checkUpdates(true).then(function (n) { toast(n ? pl(n, "novità trovata", "novità trovate") : "Nessuna novità."); if (state.view === "app" && state.screen === "upcoming") render(); });
+        break;
+      case "notifon":
+        if (!("Notification" in window)) { var nm0 = $("#nmsg"); if (nm0) nm0.textContent = notifState(); break; }
+        Notification.requestPermission().then(function () { var nm = $("#nmsg"); if (nm) nm.textContent = notifState(); if (Notification.permission === "granted") sysNotify("StreamLog", "Gli avvisi sono attivi.", ""); });
+        break;
+      case "applyupdate":
+        try { navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}).then(function () { location.reload(); }); } catch (e) { location.reload(); }
+        break;
+      case "hideupdate": $("#upd").hidden = true; break;
       case "plotmore": state.plotOpen = !state.plotOpen; render(); break;
       case "findplot": findPlot(); break;
       case "stype":
@@ -1014,7 +1393,7 @@ datalist { display: none; }
         render(); break;
       case "sopen": s = +ds.s; if (state.opened.has(s)) state.opened.delete(s); else state.opened.add(s); render(); break;
       case "chopen": state.chOpen = !state.chOpen; render(); break;
-      case "sall": it = cur(); s = it.seasons[+ds.s]; var all = s.eps.length && s.eps.every(function (x) { return x.d; }); s.eps.forEach(function (x) { x.d = all ? 0 : 1; }); change(it); break;
+      case "sall": it = cur(); s = it.seasons[+ds.s]; var air = s.eps.filter(function (x) { return !isFuture(x); }); var all = air.length && air.every(function (x) { return x.d; }); air.forEach(function (x) { x.d = all ? 0 : 1; }); change(it); break;
       case "chall": it = cur(); var allc = it.chapters.length && it.chapters.every(function (x) { return x.d; }); it.chapters.forEach(function (x) { x.d = allc ? 0 : 1; }); change(it); break;
       case "epadd": it = cur(); s = it.seasons[+ds.s]; for (var i = 0; i < +ds.n; i++) s.eps.push({ t: "", d: 0 }); change(it); break;
       case "epdel": it = cur(); it.seasons[+ds.s].eps.splice(+ds.e, 1); change(it); break;
@@ -1094,15 +1473,20 @@ datalist { display: none; }
     if (!s || !s.view) return;
     showViewRaw(s.view);
     state.screen = s.screen || "home"; state.genre = s.genre || null; state.id = s.id || null;
-    state.edit = false; state.confirmDel = false; state.opened = new Set(); state.chOpen = false; state.plotOpen = false;
+    state.edit = false; state.confirmDel = false; state.opened = new Set(); state.epOpen = new Set(); state.chOpen = false; state.plotOpen = false;
     if (s.view === "app") render(true);
   });
 
   applyTheme();
   loadItems();
+  loadNews();
   renderHead();
+  updateBadge();
   showViewRaw("landing");
   try { history.replaceState(snap(), ""); } catch (e) { navOK = false; }
+  setTimeout(function () { checkAppVersion(); checkUpdates(false); }, 2500);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { checkAppVersion(); checkUpdates(false); } });
+  setInterval(function () { checkAppVersion(); checkUpdates(false); }, 30 * 60 * 1000);
 })();
 </script>
 <script>
