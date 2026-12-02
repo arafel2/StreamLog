@@ -652,30 +652,50 @@ datalist { display: none; }
       .replace(/[\s:\-–]+$/, "").replace(/\s{2,}/g, " ").trim();
     return b.length >= 2 ? b : String(s || "");
   }
+  function seasonNo(s) {
+    s = String(s || "");
+    var m = /\b(\d+)(?:st|nd|rd|th)\s+(?:season|cour)\b/i.exec(s) || /\b(?:season|stagione|cour|part)\s*(\d+)\b/i.exec(s) || /\s([2-9])$/.exec(s);
+    if (m) return +m[1];
+    var r = { II: 2, III: 3, IV: 4, V: 5 }[(/\s(II|III|IV|V)$/.exec(s) || [])[1]];
+    return /\bsecond\s+(season|cour)/i.test(s) ? 2 : r || 0;
+  }
+  /* cerca l'anime su TVmaze e prende titoli e trame degli episodi; "note" dice cosa e' successo */
   function animePlots(title, count, start) {
-    var base = baseTitle(title);
-    return jget("https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(base)).then(function (l) {
-      var best = null, bs = 0;
-      l.forEach(function (x) { var s = Math.max(sim(base, x.show.name), sim(title, x.show.name)); if (s > bs) { bs = s; best = x.show; } });
-      if (!best || bs < 0.8) return null;
-      return showFromTvmaze(best.id).then(function (r) {
-        var ss = r.seasons, m = null, cand = ss.filter(function (s) { return Math.abs(s.count - count) <= 3; });
-        if (start && cand.length) {
-          /* piu' stagioni possibili: scelgo quella che inizia piu' vicino alla data di inizio dell'anime */
-          cand = cand.filter(function (s) { return s.dates[0] && dayDiff(s.dates[0], start) <= 200; }).sort(function (x, y) { return dayDiff(x.dates[0], start) - dayDiff(y.dates[0], start); });
-          m = cand[0] || null;
-        } else if (cand.length) {
-          m = cand.sort(function (x, y) { return Math.abs(x.count - count) - Math.abs(y.count - count); })[0];
-        }
-        if (!m && (ss.length === 1 || !start)) {
-          /* numerazione continua (serie lunghe): unisco tutte le stagioni */
-          var flat = { plots: [], titles: [], dates: [] };
-          ss.forEach(function (s) { flat.plots = flat.plots.concat(s.plots); flat.titles = flat.titles.concat(s.titles); });
-          if (Math.abs(flat.titles.length - count) <= 3 || (ss.length === 1 && flat.titles.length >= count)) m = flat;
-        }
-        return m ? { plots: m.plots, titles: m.titles } : null;
+    var base = baseTitle(title), qs = [base], short = base.split(/\s*[:\-–]\s*/)[0].trim();
+    if (short && short !== base && short.length >= 3) qs.push(short);
+    var nb = norm(base);
+    function score(name) {
+      var nn = norm(name), s = Math.max(sim(base, name), sim(title, name));
+      if (nn.length >= 4 && (nb === nn || nb.indexOf(nn + " ") === 0)) s = Math.max(s, 0.9);
+      return s;
+    }
+    function tryQ(i) {
+      if (i >= qs.length) return Promise.resolve({ note: "TVmaze: nessuna serie trovata per «" + base + "»" });
+      return jget("https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(qs[i])).then(function (l) {
+        var best = null, bs = 0;
+        l.forEach(function (x) { var s = score(x.show.name); if (s > bs) { bs = s; best = x.show; } });
+        if (!best || bs < 0.8) return tryQ(i + 1);
+        return showFromTvmaze(best.id).then(function (r) {
+          var ss = r.seasons, m = null, no = seasonNo(title), how = "";
+          var info = "TVmaze «" + best.name + "»: stagioni da " + ss.map(function (s) { return s.count; }).join("/") + " puntate, cerco " + count;
+          var cand = ss.filter(function (s) { return Math.abs(s.count - count) <= 3; });
+          if (cand.length) {
+            var withD = cand.filter(function (s) { return s.dates[0]; }).sort(function (x, y) { return dayDiff(x.dates[0], start || "2000-01-01") - dayDiff(y.dates[0], start || "2000-01-01"); });
+            if (start && withD.length && dayDiff(withD[0].dates[0], start) <= 200) m = withD[0];
+            else if (no && ss[no - 1] && cand.indexOf(ss[no - 1]) >= 0) m = ss[no - 1];
+            else if (cand.length === 1) m = cand[0];
+            else if (!start) m = cand.sort(function (x, y) { return Math.abs(x.count - count) - Math.abs(y.count - count); })[0];
+          }
+          if (!m && (ss.length === 1 || !start)) {
+            var flat = { plots: [], titles: [] };
+            ss.forEach(function (s) { flat.plots = flat.plots.concat(s.plots); flat.titles = flat.titles.concat(s.titles); });
+            if (Math.abs(flat.titles.length - count) <= 3 || (ss.length === 1 && flat.titles.length >= count)) m = flat;
+          }
+          return m ? { plots: m.plots, titles: m.titles, note: "Titoli presi da " + info.split(":")[0] } : { note: info + ": nessuna stagione corrisponde" };
+        });
       });
-    }).catch(function () { return null; });
+    }
+    return tryQ(0).catch(function () { return { note: "TVmaze non raggiungibile" }; });
   }
   function needsText(it) {
     return it.seasons.some(function (s) { return s.eps.some(function (e) { return !isFuture(e) && (!e.t || /^(tba|tbd|episod[eio]\s*\d*)$/i.test(e.t.trim()) || !e.p); }); });
@@ -706,7 +726,7 @@ datalist { display: none; }
     var draft = { type: "anime", title: r.title, genre: genre, cover: r.cover, seasons: [sn], chapters: null, needCount: !count, hint: count ? "" : "Il numero degli episodi non è indicato (serie in corso): controlla il valore.", src: { k: "anilist", id: r.id }, seq: seq };
     if (!count) { sn.count = 12; return Promise.resolve(draft); }
     return animePlots(r.title, count, sn.start).then(function (pl) {
-      if (pl) { sn.plots = pl.plots; sn.titles = sn.titles.map(function (x, i) { return x || pl.titles[i] || ""; }); draft.epLang = "en"; }
+      if (pl && pl.titles) { sn.plots = pl.plots; sn.titles = sn.titles.map(function (x, i) { return x || pl.titles[i] || ""; }); draft.epLang = "en"; }
       return draft;
     });
   }
@@ -738,8 +758,8 @@ datalist { display: none; }
       var m = d.Media, f = { seasons: [animeSeason(m)], seq: seqOf(m), lang: "" };
       if (!force && (!needsText(it) || (it.plT && Date.now() - it.plT < 6 * 36e5))) return f;
       return animePlots(it.title, f.seasons[0].count || (it.seasons[0] ? it.seasons[0].eps.length : 0), f.seasons[0].start).then(function (pl) {
-        it.plT = Date.now();
-        if (pl) { f.seasons[0].plots = pl.plots; f.seasons[0].titles = f.seasons[0].titles.map(function (x, i) { return x || pl.titles[i] || ""; }); f.lang = "en"; }
+        it.plT = Date.now(); it.tvNote = (pl && pl.note) || "";
+        if (pl && pl.titles) { f.seasons[0].plots = pl.plots; f.seasons[0].titles = f.seasons[0].titles.map(function (x, i) { return x || pl.titles[i] || ""; }); f.lang = "en"; }
         return f;
       });
     });
@@ -1336,7 +1356,7 @@ datalist { display: none; }
       var plots = 0, soon = 0;
       it.seasons.forEach(function (s) { s.eps.forEach(function (e) { if (e.p) plots++; if (isFuture(e)) soon++; }); });
       if (state.id === it.id && state.screen === "item") render();
-      toast("Aggiornato: " + pl(plots, "trama", "trame") + ", " + pl(soon, "uscita in arrivo", "uscite in arrivo") + (news.length ? " · c'è una novità" : "") + ".");
+      toast("Aggiornato: " + pl(plots, "trama", "trame") + ", " + pl(soon, "uscita in arrivo", "uscite in arrivo") + (news.length ? " · c'è una novità" : "") + "." + (it.src && it.src.k === "anilist" && it.tvNote ? " " + it.tvNote + "." : ""));
     }).catch(function (e) {
       toast(e && e.code === "nomatch" ? "Non ho trovato questo titolo online." : e && e.code === "nokey" ? "Per questa serie serve la chiave TMDB (Impostazioni)." : errInfo(e).text);
     });
