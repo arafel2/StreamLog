@@ -609,17 +609,54 @@ datalist { display: none; }
       return { raw: s, seasons: tvSeasons((s._embedded && s._embedded.episodes) || []) };
     });
   }
+  function weakTitle(s) { s = String(s || "").trim(); return !s || /^(tba|tbd|episod(?:e|io)?\s*\d*)$/i.test(s); }
   function showFromTmdb(id) {
     return tmdb("/tv/" + id, {}).then(function (t) {
       var sl = (t.seasons || []).filter(function (s) { return s.season_number > 0 && s.episode_count > 0; });
-      return Promise.all(sl.map(function (s) { return tmdb("/tv/" + id + "/season/" + s.season_number, {}).catch(function () { return null; }); })).then(function (sd) {
+      return Promise.all(sl.map(function (s) {
+        return tmdb("/tv/" + id + "/season/" + s.season_number, {}).catch(function () { return null; }).then(function (it) {
+          var eps = (it && it.episodes) || [];
+          if (!eps.some(function (e) { return weakTitle(e.name) || !e.overview; })) return [it, null];
+          /* in italiano mancano titoli o trame: completo con la versione inglese */
+          return tmdb("/tv/" + id + "/season/" + s.season_number, { language: "en-US" }).catch(function () { return null; }).then(function (en) { return [it, en]; });
+        });
+      })).then(function (sd) {
         var seasons = sl.map(function (s, i) {
-          var eps = (sd[i] && sd[i].episodes) || [];
-          return { count: eps.length || s.episode_count, titles: eps.map(function (e) { return e.name || ""; }), plots: eps.map(function (e) { return epPlot(e.overview); }), dates: eps.map(function (e) { return e.air_date || ""; }) };
+          var eps = (sd[i][0] && sd[i][0].episodes) || [], en = (sd[i][1] && sd[i][1].episodes) || [];
+          function enOf(e, k) { return en.filter(function (x) { return x.episode_number === e.episode_number; })[0] || en[k] || {}; }
+          return {
+            count: eps.length || s.episode_count,
+            titles: eps.map(function (e, k) { return weakTitle(e.name) ? (weakTitle(enOf(e, k).name) ? "" : enOf(e, k).name) : e.name; }),
+            plots: eps.map(function (e, k) { return epPlot(e.overview || enOf(e, k).overview); }),
+            dates: eps.map(function (e) { return e.air_date || ""; })
+          };
         });
         return { raw: t, seasons: seasons };
       });
     });
+  }
+  /* ultimo tentativo: titoli e trame mancanti da TVmaze, stagione per stagione */
+  function tvmazeFill(title, seasons) {
+    var weak = seasons.some(function (s) { return s.titles.some(weakTitle) || s.plots.some(function (x) { return !x; }); });
+    if (!weak) return Promise.resolve(seasons);
+    var base = baseTitle(title);
+    return jget("https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(base)).then(function (l) {
+      var best = null, bs = 0;
+      l.forEach(function (x) { var s = sim(base, x.show.name); if (s > bs) { bs = s; best = x.show; } });
+      if (!best || bs < 0.8) return seasons;
+      return showFromTvmaze(best.id).then(function (r) {
+        seasons.forEach(function (s, i) {
+          var o = r.seasons[i];
+          if (!o || Math.abs(o.count - s.count) > 3) return;
+          for (var k = 0; k < s.count; k++) {
+            if (weakTitle(s.titles[k]) && !weakTitle(o.titles[k])) s.titles[k] = o.titles[k];
+            if (!s.plots[k] && o.plots[k]) s.plots[k] = o.plots[k];
+            if (!s.dates[k] && o.dates[k]) s.dates[k] = o.dates[k];
+          }
+        });
+        return seasons;
+      });
+    }).catch(function () { return seasons; });
   }
   function animeSeason(m) {
     var map = {}, dates = [], titles = [], nx = m.nextAiringEpisode, count = m.episodes || 0, i;
@@ -698,7 +735,7 @@ datalist { display: none; }
     return tryQ(0).catch(function () { return { note: "TVmaze non raggiungibile" }; });
   }
   function needsText(it) {
-    return it.seasons.some(function (s) { return s.eps.some(function (e) { return !isFuture(e) && (!e.t || /^(tba|tbd|episod[eio]\s*\d*)$/i.test(e.t.trim()) || !e.p); }); });
+    return it.seasons.some(function (s) { return s.eps.some(function (e) { return !isFuture(e) && (!e.t || /^(tba|tbd|episod(?:e|io)?\s*\d*)$/i.test(e.t.trim()) || !e.p); }); });
   }
 
   function details(type, r) {
@@ -708,7 +745,7 @@ datalist { display: none; }
       });
     }
     if (type === "serie" && r.src === "tmdb") {
-      return showFromTmdb(r.id).then(function (x) {
+      return showFromTmdb(r.id).then(function (x) { return tvmazeFill(x.raw.name || r.title, x.seasons).then(function () { return x; }); }).then(function (x) {
         return { type: "serie", title: x.raw.name || r.title, genre: normGenre(x.raw.genres && x.raw.genres[0] && x.raw.genres[0].name), cover: r.cover, seasons: x.seasons, chapters: null, src: { k: "tmdb", id: r.id }, epLang: "it" };
       });
     }
@@ -739,7 +776,7 @@ datalist { display: none; }
       for (var k = 0; k < fs.count; k++) {
         var e = cs.eps[k];
         if (!e) { e = { t: "", d: 0 }; cs.eps[k] = e; }
-        if (fs.titles && fs.titles[k] && (!e.t || /^(tba|tbd|episod[eio]\s*\d*)$/i.test(e.t.trim()))) e.t = fs.titles[k];
+        if (fs.titles && fs.titles[k] && (!e.t || /^(tba|tbd|episod(?:e|io)?\s*\d*)$/i.test(e.t.trim()))) e.t = fs.titles[k];
         if (!e.p && fs.plots && fs.plots[k]) e.p = fs.plots[k];
         if (fs.dates && fs.dates[k]) e.a = fs.dates[k];
       }
@@ -753,7 +790,7 @@ datalist { display: none; }
     var src = it.src, p;
     if (!src) return Promise.reject({ code: "nosrc" });
     if (src.k === "tvmaze") p = showFromTvmaze(src.id).then(function (r) { return { seasons: r.seasons, lang: "en" }; });
-    else if (src.k === "tmdb") p = showFromTmdb(src.id).then(function (r) { return { seasons: r.seasons, lang: "it" }; });
+    else if (src.k === "tmdb") p = showFromTmdb(src.id).then(function (r) { return tvmazeFill(it.title, r.seasons).then(function (ss) { return { seasons: ss, lang: "it" }; }); });
     else p = anilist(AL_ID, { id: src.id }).then(function (d) {
       var m = d.Media, f = { seasons: [animeSeason(m)], seq: seqOf(m), lang: "" };
       if (!force && (!needsText(it) || (it.plT && Date.now() - it.plT < 6 * 36e5))) return f;
