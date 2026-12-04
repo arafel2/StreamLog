@@ -1107,13 +1107,18 @@ datalist { display: none; }
     else { m.innerHTML = filtersHTML() + introHTML() + '<div id="list"></div>'; renderList(); }
     window.scrollTo(0, top ? 0 : y);
   }
+  /* ricorda a che altezza eri in ogni pagina, cosi' tornando indietro non si riparte dall'alto */
+  var savedScroll = {};
+  function posKey() { return state.screen + "|" + (state.genre || "") + "|" + (state.screen === "item" ? state.id : ""); }
   function go(screen, opts) {
     opts = opts || {};
+    savedScroll[posKey()] = window.scrollY;
     state.screen = screen;
     if ("genre" in opts) state.genre = opts.genre;
     if ("id" in opts) state.id = opts.id;
     state.edit = false; state.confirmDel = false; state.opened = new Set(); state.epOpen = new Set(); state.chOpen = false; state.plotOpen = false;
     render(true);
+    if (opts.restore) window.scrollTo(0, savedScroll[posKey()] || 0);
     if (!opts.noPush) pushNav();
   }
 
@@ -1468,8 +1473,8 @@ datalist { display: none; }
       case "open": state.q = ""; go("item", { id: ds.id }); break;
       case "back":
         if (navOK && history.length > 1) history.back();
-        else if (state.screen === "genre") go("home", { genre: null });
-        else go(state.genre ? "genre" : "home");
+        else if (state.screen === "genre") go("home", { genre: null, restore: true });
+        else go(state.genre ? "genre" : "home", { restore: true });
         break;
       case "edit":
         state.edit = !state.edit; state.confirmDel = false;
@@ -1555,11 +1560,13 @@ datalist { display: none; }
     if (state.sheet) { closeSheet(); pushNav(); return; }
     var s = e.state;
     if (!s || !s.view) return;
+    if (state.view === "app") savedScroll[posKey()] = window.scrollY;
     showViewRaw(s.view);
     state.screen = s.screen || "home"; state.genre = s.genre || null; state.id = s.id || null;
     state.edit = false; state.confirmDel = false; state.opened = new Set(); state.epOpen = new Set(); state.chOpen = false; state.plotOpen = false;
-    if (s.view === "app") render(true);
+    if (s.view === "app") { render(true); window.scrollTo(0, savedScroll[posKey()] || 0); }
   });
+  try { history.scrollRestoration = "manual"; } catch (e) {}
 
   applyTheme();
   loadItems();
