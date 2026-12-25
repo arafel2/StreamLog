@@ -147,6 +147,11 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 
 main { padding-block: 18px 100px; display: grid; gap: 18px; }
 .loading { color: var(--muted); margin: 0; }
+.itemtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.trash { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface); border: 1px solid var(--line); color: #E5484D; }
+.trash svg { width: 22px; height: 22px; }
+.res.own { opacity: .8; border-style: dashed; }
+.res .tx .own-tag { color: var(--accent-text); font-weight: 600; font-family: var(--font-body); font-size: 13px; }
 .back { align-self: start; background: none; border: 0; padding: 4px 0; color: var(--muted); font-weight: 500; font-size: 15px; }
 
 /* ricerca e filtri */
@@ -741,7 +746,7 @@ datalist { display: none; }
   function details(type, r) {
     if (type === "film") {
       return tmdb("/movie/" + r.id, {}).then(function (m) {
-        return { type: "film", title: m.title || r.title, genre: normGenre(m.genres && m.genres[0] && m.genres[0].name), cover: r.cover, seasons: [], chapters: null };
+        return { type: "film", title: m.title || r.title, genre: normGenre(m.genres && m.genres[0] && m.genres[0].name), cover: r.cover, seasons: [], chapters: null, src: { k: "tmdb", id: r.id } };
       });
     }
     if (type === "serie" && r.src === "tmdb") {
@@ -757,7 +762,7 @@ datalist { display: none; }
     }
     var m = r.raw, genre = normGenre((m.genres || [])[0]);
     if (type === "manga") {
-      return Promise.resolve({ type: "manga", title: r.title, genre: genre, cover: r.cover, seasons: [], chapters: { count: m.chapters || 0, avg: 20, titles: [] }, needCount: !m.chapters, hint: m.chapters ? "" : "Il numero dei capitoli non è indicato (opera in corso): scrivi quanti ne hai." });
+      return Promise.resolve({ type: "manga", title: r.title, genre: genre, cover: r.cover, seasons: [], chapters: { count: m.chapters || 0, avg: 20, titles: [] }, needCount: !m.chapters, src: { k: "anilist", id: r.id }, hint: m.chapters ? "" : "Il numero dei capitoli non è indicato (opera in corso): scrivi quanti ne hai." });
     }
     var sn = animeSeason(m), count = sn.count, seq = seqOf(m);
     var draft = { type: "anime", title: r.title, genre: genre, cover: r.cover, seasons: [sn], chapters: null, needCount: !count, hint: count ? "" : "Il numero degli episodi non è indicato (serie in corso): controlla il valore.", src: { k: "anilist", id: r.id }, seq: seq };
@@ -1086,7 +1091,7 @@ datalist { display: none; }
     var body = it.type === "film"
       ? '<label class="bigcheck"><input type="checkbox" data-act="film"' + (it.done ? " checked" : "") + "><span>" + (it.done ? "Visto" : "Da vedere") + "</span></label>"
       : (it.type === "manga" ? chaptersHTML(it) : seasonsHTML(it));
-    return '<button class="back" data-act="back">← ' + esc(state.genre || "Tutta la libreria") + "</button>" +
+    return '<div class="itemtop"><button class="back" data-act="back">← ' + esc(state.genre || "Tutta la libreria") + '</button><button class="trash" data-act="trash" aria-label="Elimina questo contenuto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<section class="hero"><div class="thumb" style="' + bgStyle(it) + '">' + (it.cover ? "" : '<span class="initial">' + initial(it.title) + "</span>") + "</div>" +
       '<div class="info"><span class="kicker">' + TYPE_LABEL[it.type] + " · " + esc(it.genre || NOGENRE) + "</span><h1>" + esc(it.title) + "</h1>" +
       '<div class="bar s"><i style="width:' + pct + '%"></i></div><p class="mono">' + s.done + " / " + s.total + " " + unit + " · " + esc(remainingText(it)) + "</p>" +
@@ -1146,6 +1151,12 @@ datalist { display: none; }
       '<div class="sheet-actions">' + (suggestPool().length > 1 ? '<button type="button" class="btn" data-act="another">Un altro</button>' : "") + '<button type="button" class="btn primary" data-act="opensug">Apri</button></div>';
   }
 
+  function delHTML(s) {
+    var it = state.items.get(s.id);
+    return '<div class="sheet-head"><h2>Eliminare questo contenuto?</h2><button type="button" class="icon-btn" data-act="closeSheet" aria-label="Chiudi">✕</button></div>' +
+      '<p class="note">«' + esc(it ? it.title : "") + '» verrà tolto dalla libreria insieme a tutte le spunte. Non si può annullare.</p>' +
+      '<div class="sheet-actions"><button type="button" class="btn" data-act="closeSheet">Annulla</button><button type="button" class="btn danger" data-act="delyes">Elimina</button></div>';
+  }
   function prevHTML(s) {
     var q = s.manga ? "Hai già letto anche i capitoli precedenti?" : "Hai già visto anche gli episodi precedenti?";
     var what = s.manga ? pl(s.n, "capitolo", "capitoli") : pl(s.n, "episodio", "episodi");
@@ -1176,6 +1187,9 @@ datalist { display: none; }
     else if (!s.q.trim() && !s.msg) h += '<p class="note">Scrivi il titolo per vedere i risultati.</p>';
     else if (!s.results.length && !s.msg) h += '<p class="note">Nessun risultato. Prova un altro titolo o inseriscilo a mano.</p>';
     h += s.results.map(function (r, i) {
+      var own = findOwned(s.type, r);
+      if (own) return '<button type="button" class="res own" data-act="pickown" data-id="' + esc(own.id) + '">' + (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy">' : '<span class="ph">' + initial(r.title) + "</span>") +
+        '<span class="tx"><b>' + esc(r.title) + '</b><span class="own-tag">Già in libreria · tocca per aprirlo</span><span>' + esc(r.sub || " ") + "</span></span></button>";
       return '<button type="button" class="res" data-act="pick" data-i="' + i + '">' + (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy">' : '<span class="ph">' + initial(r.title) + "</span>") +
         '<span class="tx"><b>' + esc(r.title) + "</b><span>" + esc(r.sub || " ") + "</span></span></button>";
     }).join("");
@@ -1199,6 +1213,17 @@ datalist { display: none; }
         s.results = []; s.loading = false; s.msg = errInfo(e); renderResults();
       });
     }, 400);
+  }
+  /* il titolo e' gia' in libreria? (stesso database e stesso codice, oppure stesso titolo) */
+  function findOwned(type, r) {
+    var nt = norm(r.title), k = r.src && (typeof r.src === "string" ? r.src : r.src.k), id = r.id != null ? r.id : (r.src && r.src.id);
+    var found = null;
+    state.items.forEach(function (it) {
+      if (found || it.type !== type) return;
+      if (it.src && k && id != null && it.src.k === k && String(it.src.id) === String(id)) found = it;
+      else if (nt && norm(it.title) === nt) found = it;
+    });
+    return found;
   }
   function pick(i) {
     var s = state.sheet, r = s.results[i];
@@ -1277,7 +1302,7 @@ datalist { display: none; }
   function renderSheet() {
     var s = state.sheet;
     if (!s) return;
-    var h = s.mode === "settings" ? settingsHTML() : s.mode === "suggest" ? suggestHTML(s) : s.mode === "prev" ? prevHTML(s) : (s.step === 1 ? step1HTML(s) : step2HTML(s));
+    var h = s.mode === "settings" ? settingsHTML() : s.mode === "suggest" ? suggestHTML(s) : s.mode === "prev" ? prevHTML(s) : s.mode === "del" ? delHTML(s) : (s.step === 1 ? step1HTML(s) : step2HTML(s));
     $("#sheet").innerHTML = h;
     if (s.mode === "add" && s.step === 1) { renderResults(); var q = $("#sq"); if (q) setTimeout(function () { q.focus(); }, 30); }
   }
@@ -1285,6 +1310,7 @@ datalist { display: none; }
 
   function buildItem(d) {
     var it = { id: uid(), type: d.type, title: d.title.trim(), genre: d.genre.trim() || NOGENRE, cover: d.cover || "", plot: d.plot || "", plotLang: d.plotLang || "", createdAt: Date.now(), lastAt: Date.now() };
+    if (d.src) it.src = d.src;
     if (d.type === "film") { it.done = 0; return it; }
     if (d.type === "manga") {
       var count = Math.min(Math.max(parseInt(d.chapters.count, 10) || 0, 0), 5000), avg = Math.max(parseInt(d.chapters.avg, 10) || 0, 0);
@@ -1442,6 +1468,8 @@ datalist { display: none; }
         if (sh.q.trim()) onSearch(sh.q);
         break;
       case "pick": pick(+ds.i); break;
+      case "pickown": if (state.items.get(ds.id)) { closeSheet(); state.q = ""; showViewRaw("app"); go("item", { id: ds.id }); } break;
+      case "trash": if (cur()) { state.sheet = { mode: "del", id: state.id }; showSheet(); } break;
       case "manual": sh.step = 2; sh.draft = manualDraft(sh.type, sh.q.trim()); sh.err = ""; renderSheet(); break;
       case "back1": sh.step = 1; sh.draft = null; renderSheet(); break;
       case "sseason": sh.draft.seasons.push({ count: 12, titles: [] }); renderSheet(); break;
@@ -1449,6 +1477,8 @@ datalist { display: none; }
       case "create":
         var d = sh.draft;
         if (!d.title.trim()) { sh.err = "Scrivi il titolo."; $("#d-err").textContent = sh.err; $("#d-title").focus(); break; }
+        var dup = findOwned(d.type, { title: d.title, src: d.src && d.src.k, id: d.src && d.src.id });
+        if (dup) { closeSheet(); showViewRaw("app"); go("item", { id: dup.id }); toast("«" + dup.title + "» è già in libreria."); break; }
         var created = buildItem(d);
         if (!created) { sh.err = d.type === "manga" ? "Indica almeno un capitolo." : "Indica almeno un episodio."; $("#d-err").textContent = sh.err; break; }
         state.items.set(created.id, created); persist(); closeSheet();
@@ -1498,9 +1528,11 @@ datalist { display: none; }
       case "del": state.confirmDel = true; render(); break;
       case "delno": state.confirmDel = false; render(); break;
       case "delyes":
-        it = cur(); state.items.delete(it.id); persist();
+        closeSheet(); it = cur(); if (!it) break;
+        var delTitle = it.title; state.items.delete(it.id); persist();
         if (state.genre && Array.from(state.items.values()).some(function (x) { return x.genre === state.genre; })) go("genre");
         else go("home", { genre: null });
+        toast("Eliminato: " + delTitle);
         break;
     }
   });
